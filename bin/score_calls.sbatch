@@ -19,5 +19,5 @@ echo "== scoring $VCF on $CHR as '$TAG'"
 apptainer exec --bind /scratch/$USER $SIF /opt/hap.py/bin/hap.py \
   $KEY $VCF -f $BED -r $FA -o $W/$TAG --engine=vcfeval -l $CHR --threads 4
 echo "== summary"
-awk -F, 'NR==1||$2=="ALL"{print $1,$2,$3,$4,$5,$7,$11,$12,$14}' $W/$TAG.summary.csv | column -t
+awk -F, 'NR==1||$2=="PASS"||$2=="ALL"{print $1,$2,$3,$4,$5,$7,$11,$12,$14}' $W/$TAG.summary.csv | column -t
 echo "== finished"
