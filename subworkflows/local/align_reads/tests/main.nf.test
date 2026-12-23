@@ -1,0 +1,29 @@
+nextflow_workflow {
+    name "Test ALIGN_READS"
+    script "../main.nf"
+    workflow "ALIGN_READS"
+
+    test("aligns the chr21 fixture reads") {
+        when {
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test', single_end:false ],
+                    [ file("\${projectDir}/tests/data/test_R1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/tests/data/test_R2.fastq.gz", checkIfExists: true) ]
+                ])
+                input[1] = Channel.of([
+                    [ id:'testchr' ],
+                    file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true)
+                ])
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.bam.size() == 1
+            def bam = file(workflow.out.bam[0][1])
+            assert bam.exists() && bam.size() > 1000
+        }
+    }
+}
