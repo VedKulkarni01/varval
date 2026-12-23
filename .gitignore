@@ -1,6 +1,7 @@
 .nextflow*
 work/
-data/
+data/*
+!data/MANIFEST.tsv
 results/
 .DS_Store
 testing/
