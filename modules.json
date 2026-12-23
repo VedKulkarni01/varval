@@ -20,9 +20,19 @@
                         "git_sha": "18eb358065b06f2d3419e37383b002fe7db3da02",
                         "installed_by": ["modules"]
                     },
+                    "gatk4/markduplicates": {
+                        "branch": "master",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
+                        "installed_by": ["modules"]
+                    },
                     "multiqc": {
                         "branch": "master",
                         "git_sha": "98403d15b0e50edae1f3fec5eae5e24982f1fade",
+                        "installed_by": ["modules"]
+                    },
+                    "samtools/index": {
+                        "branch": "master",
+                        "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
                         "installed_by": ["modules"]
                     }
                 }

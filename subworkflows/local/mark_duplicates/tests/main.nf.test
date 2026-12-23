@@ -1,0 +1,44 @@
+nextflow_workflow {
+    name "Test MARK_DUPLICATES"
+    script "../main.nf"
+    workflow "MARK_DUPLICATES"
+
+    setup {
+        run("ALIGN_READS") {
+            script "../../align_reads/main.nf"
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test', single_end:false ],
+                    [ file("\${projectDir}/tests/data/test_R1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/tests/data/test_R2.fastq.gz", checkIfExists: true) ]
+                ])
+                input[1] = Channel.of([
+                    [ id:'testchr' ],
+                    file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true)
+                ])
+                """
+            }
+        }
+    }
+
+    test("marks duplicates on the aligned fixture") {
+        when {
+            workflow {
+                """
+                input[0] = ALIGN_READS.out.bam
+                input[1] = file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true)
+                input[2] = file("\${projectDir}/tests/data/testchr.fa.fai", checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.bam.size() == 1
+            assert workflow.out.bai.size() == 1
+            def metrics = file(workflow.out.metrics[0][1])
+            assert metrics.exists()
+            assert metrics.text.contains('PERCENT_DUPLICATION')
+        }
+    }
+}
