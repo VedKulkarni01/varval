@@ -5,6 +5,11 @@
         "https://github.com/nf-core/modules.git": {
             "modules": {
                 "nf-core": {
+                    "bcftools/norm": {
+                        "branch": "master",
+                        "git_sha": "6c0344510a1f5ca831e5806134d839c1c3380d48",
+                        "installed_by": ["modules"]
+                    },
                     "bwa/index": {
                         "branch": "master",
                         "git_sha": "3b0d9821716a51645b641577551c03eddacd04fc",
@@ -33,6 +38,21 @@
                     "gatk4/markduplicates": {
                         "branch": "master",
                         "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",
+                        "installed_by": ["modules"]
+                    },
+                    "gatk4/mergevcfs": {
+                        "branch": "master",
+                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
+                        "installed_by": ["modules"]
+                    },
+                    "gatk4/selectvariants": {
+                        "branch": "master",
+                        "git_sha": "808f5d476b2dfbf971ad0d44f98faf52cc7287d3",
+                        "installed_by": ["modules"]
+                    },
+                    "gatk4/variantfiltration": {
+                        "branch": "master",
+                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
                         "installed_by": ["modules"]
                     },
                     "multiqc": {

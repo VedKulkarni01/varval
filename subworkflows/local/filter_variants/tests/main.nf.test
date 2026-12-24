@@ -1,0 +1,65 @@
+nextflow_workflow {
+    name "Test FILTER_VARIANTS"
+    script "../main.nf"
+    workflow "FILTER_VARIANTS"
+
+    setup {
+        run("ALIGN_READS") {
+            script "../../align_reads/main.nf"
+            workflow {
+                """
+                input[0] = Channel.of([ [ id:'test', single_end:false ],
+                    [ file("\${projectDir}/tests/data/test_R1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/tests/data/test_R2.fastq.gz", checkIfExists: true) ] ])
+                input[1] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
+                """
+            }
+        }
+        run("MARK_DUPLICATES") {
+            script "../../mark_duplicates/main.nf"
+            workflow {
+                """
+                input[0] = ALIGN_READS.out.bam
+                input[1] = file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true)
+                input[2] = file("\${projectDir}/tests/data/testchr.fa.fai", checkIfExists: true)
+                """
+            }
+        }
+        run("CALL_VARIANTS") {
+            script "../../call_variants/main.nf"
+            workflow {
+                """
+                input[0] = MARK_DUPLICATES.out.bam
+                input[1] = MARK_DUPLICATES.out.bai
+                input[2] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
+                input[3] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa.fai", checkIfExists: true) ])
+                """
+            }
+        }
+        run("GATK4_CREATESEQUENCEDICTIONARY") {
+            script "../../../../modules/nf-core/gatk4/createsequencedictionary/main.nf"
+            process {
+                """
+                input[0] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
+                """
+            }
+        }
+    }
+
+    test("filters and normalizes the fixture calls") {
+        when {
+            workflow {
+                """
+                input[0] = CALL_VARIANTS.out.vcf.join(CALL_VARIANTS.out.tbi)
+                input[1] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
+                input[2] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa.fai", checkIfExists: true) ])
+                input[3] = GATK4_CREATESEQUENCEDICTIONARY.out.dict
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.vcf.size() == 1
+        }
+    }
+}
