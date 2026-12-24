@@ -1,0 +1,76 @@
+# Acceptance criteria for the varval pipeline.
+#
+# Fixed on 2026-12-23, BEFORE the chr20 reporting run. Thresholds are derived
+# from the chr21 tuning result and must not be changed after a chr20 result is
+# seen. Any change invalidates the run and requires a full revalidation.
+#
+# chr21 reference result (pipeline, mq30 thresholds, GIAB v4.2.1
+# noinconsistent regions, hap.py 0.3.12 vcfeval, PASS rows):
+#   SNP   recall 0.989902  precision 0.989202  (TP 44602, FN 455, FP 487)
+#   INDEL recall 0.988664  precision 0.990604
+
+version: 1
+fixed_on: 2026-12-23
+applies_to: chr20 reporting run
+derived_from: chr21 pipeline run, docs/tuning-log.md
+
+floors:
+  snp_recall:      0.985
+  snp_precision:   0.985
+  indel_recall:    0.975
+  indel_precision: 0.975
+
+  # Rationale. SNP floors sit ~0.5 points below the chr21 result. On ~45,000
+  # truth SNPs that is ~225 calls: well above sampling noise, well below a real
+  # regression. Indel floors sit ~1.3 points below, a wider margin because
+  # indel accuracy depends on local sequence context (homopolymers, tandem
+  # repeats), which varies more between chromosomes than SNP density does, and
+  # because the smaller indel truth set (~7,675) makes each call weigh ~6x more
+  # in the percentage.
+  #
+  # chr21 is acrocentric and shares large repeat regions with the other
+  # acrocentric chromosomes; chr20 is not, so chr20 is expected to be no harder.
+  # Floors derived from the harder chromosome therefore carry implicit margin.
+  # This expectation is inferred from the chr21 alignment (about 4.4% of reads
+  # mapped to chrUn_GL000220v1 and chr22_KI270733v1_random), not from published
+  # per-chromosome benchmarks.
+
+ceiling_check:
+  trigger: any metric more than 0.008 above the corresponding chr21 value
+  action: run the leakage and scoring checklist before reporting the result
+  # A result far better than chr21 is as suspicious as one far worse. It more
+  # likely indicates a scoring or input error than a genuine improvement.
+  checklist:
+    - Confirm the query VCF is the chr20 run's output, not a truth-derived file
+    - Confirm --score_region is chr20 and the truth BED was not subset to the query
+    - Confirm hap.py reports a non-zero QUERY.UNK count (a zero suggests the
+      query and truth are the same file)
+    - Confirm TRUTH.TOTAL matches the published GIAB chr20 counts
+    - Confirm no tuning commit postdates the acceptance-criteria commit
+
+run_qc:
+  mean_coverage_min: 30      # over the truth set's trusted regions, not the whole chromosome
+  mapped_reads_min:  0.99    # chr21 gave 0.9973
+  duplicate_rate_max: 0.15   # chr21 gave 0.098
+
+reporting:
+  # The headline result is reported alongside a stratification-weighted
+  # prediction from the chr21 per-stratum results, so that any chr20 difference
+  # can be attributed to region composition rather than pipeline behaviour.
+  # Prerequisite: GIAB stratification files must be downloaded and wired into
+  # the scoring step before the chr20 run.
+  required:
+    - Overall SNP and indel recall, precision and F1, with raw TP/FN/FP counts
+    - 95% Wilson confidence intervals on recall and precision
+    - Per-stratum breakdown (easy regions, low mappability, segmental
+      duplications, tandem repeats, coding regions)
+    - Stratification-weighted prediction from chr21, shown beside the chr20 result
+    - Manual review notes on ~20 false positives and ~20 false negatives
+
+provenance:
+  reference: GRCh38 no-alt analysis set, GCA_000001405.15
+  truth_set: GIAB v4.2.1, HG002, noinconsistent trusted regions
+  scorer: hap.py 0.3.12, vcfeval engine
+  note: >
+    This is a research-use analytical validation. It is not a clinically
+    validated test.
