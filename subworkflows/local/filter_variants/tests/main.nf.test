@@ -4,6 +4,14 @@ nextflow_workflow {
     workflow "FILTER_VARIANTS"
 
     setup {
+        run("GATK4_CREATESEQUENCEDICTIONARY") {
+            script "../../../../modules/nf-core/gatk4/createsequencedictionary/main.nf"
+            process {
+                """
+                input[0] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
+                """
+            }
+        }
         run("ALIGN_READS") {
             script "../../align_reads/main.nf"
             workflow {
@@ -12,6 +20,7 @@ nextflow_workflow {
                     [ file("\${projectDir}/tests/data/test_R1.fastq.gz", checkIfExists: true),
                       file("\${projectDir}/tests/data/test_R2.fastq.gz", checkIfExists: true) ] ])
                 input[1] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
+                input[2] = Channel.empty()
                 """
             }
         }
@@ -33,14 +42,7 @@ nextflow_workflow {
                 input[1] = MARK_DUPLICATES.out.bai
                 input[2] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
                 input[3] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa.fai", checkIfExists: true) ])
-                """
-            }
-        }
-        run("GATK4_CREATESEQUENCEDICTIONARY") {
-            script "../../../../modules/nf-core/gatk4/createsequencedictionary/main.nf"
-            process {
-                """
-                input[0] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
+                input[4] = GATK4_CREATESEQUENCEDICTIONARY.out.dict
                 """
             }
         }

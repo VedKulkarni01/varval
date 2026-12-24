@@ -4,6 +4,13 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 include { FASTQC                 } from '../modules/nf-core/fastqc/main'
+include { ALIGN_READS            } from '../subworkflows/local/align_reads/main'
+include { MARK_DUPLICATES        } from '../subworkflows/local/mark_duplicates/main'
+include { CALL_VARIANTS          } from '../subworkflows/local/call_variants/main'
+include { FILTER_VARIANTS        } from '../subworkflows/local/filter_variants/main'
+include { SCORE_CALLS            } from '../subworkflows/local/score_calls/main'
+include { SAMTOOLS_FAIDX         } from '../modules/nf-core/samtools/faidx/main'
+include { GATK4_CREATESEQUENCEDICTIONARY } from '../modules/nf-core/gatk4/createsequencedictionary/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -34,6 +41,32 @@ workflow VARVAL {
     //
     FASTQC(ch_samplesheet)
     ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
+
+    //
+    // Reference files and their indexes
+    //
+    def ch_fasta = channel.value([ [id: 'ref'], file(params.fasta, checkIfExists: true) ])
+    SAMTOOLS_FAIDX(ch_fasta.map{ m, f -> [ m, f, [] ] }, false)
+    def ch_fai  = SAMTOOLS_FAIDX.out.fai
+    GATK4_CREATESEQUENCEDICTIONARY(ch_fasta)
+    def ch_dict = GATK4_CREATESEQUENCEDICTIONARY.out.dict
+
+    //
+    // Reads to scored variants
+    //
+    def ch_bwa_index = params.bwa_index
+        ? channel.value([ [id: 'ref'], file(params.bwa_index, checkIfExists: true) ])
+        : channel.empty()
+    ALIGN_READS(ch_samplesheet, ch_fasta, ch_bwa_index)
+    MARK_DUPLICATES(ALIGN_READS.out.bam, ch_fasta.map{ _m, f -> f }, ch_fai.map{ _m, f -> f })
+    CALL_VARIANTS(MARK_DUPLICATES.out.bam, MARK_DUPLICATES.out.bai, ch_fasta, ch_fai, ch_dict)
+    FILTER_VARIANTS(CALL_VARIANTS.out.vcf.join(CALL_VARIANTS.out.tbi), ch_fasta, ch_fai, ch_dict)
+
+    def ch_truth = channel.value([ file(params.truth_vcf, checkIfExists: true),
+                                   file(params.truth_bed, checkIfExists: true) ])
+    SCORE_CALLS(FILTER_VARIANTS.out.vcf.map{ m, v -> [m, v] }, ch_truth, ch_fasta, ch_fai)
+
+    ch_multiqc_files = ch_multiqc_files.mix(MARK_DUPLICATES.out.metrics.map{ _m, f -> f })
 
     //
     // Collate and save software versions

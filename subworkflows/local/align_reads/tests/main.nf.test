@@ -16,6 +16,7 @@ nextflow_workflow {
                     [ id:'testchr' ],
                     file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true)
                 ])
+                input[2] = Channel.empty()
                 """
             }
         }

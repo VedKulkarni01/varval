@@ -13,6 +13,7 @@ nextflow_workflow {
                     [ file("\${projectDir}/tests/data/test_R1.fastq.gz", checkIfExists: true),
                       file("\${projectDir}/tests/data/test_R2.fastq.gz", checkIfExists: true) ]
                 ])
+                input[2] = Channel.empty()
                 input[1] = Channel.of([
                     [ id:'testchr' ],
                     file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true)
