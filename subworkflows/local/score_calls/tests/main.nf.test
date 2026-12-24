@@ -1,0 +1,26 @@
+nextflow_workflow {
+    name "Test SCORE_CALLS"
+    script "../main.nf"
+    workflow "SCORE_CALLS"
+
+    test("scores a vcf against itself and gets a summary") {
+        when {
+            workflow {
+                """
+                def vcf = file("\${projectDir}/tests/data/truth.vcf.gz", checkIfExists: true)
+                def bed = file("\${projectDir}/tests/data/truth.bed", checkIfExists: true)
+                input[0] = Channel.of([ [ id:'test' ], vcf ])
+                input[1] = Channel.of([ vcf, bed ])
+                input[2] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
+                input[3] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa.fai", checkIfExists: true) ])
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            def summary = file(workflow.out.summary[0][1])
+            assert summary.exists()
+            assert summary.text.contains('METRIC.Recall')
+        }
+    }
+}

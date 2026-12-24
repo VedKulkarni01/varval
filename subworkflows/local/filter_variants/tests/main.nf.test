@@ -60,6 +60,8 @@ nextflow_workflow {
         then {
             assert workflow.success
             assert workflow.out.vcf.size() == 1
+            def vcf = file(workflow.out.vcf[0][1])
+            assert vcf.exists() && vcf.size() > 500
         }
     }
 }
