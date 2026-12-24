@@ -20,6 +20,16 @@
                         "git_sha": "18eb358065b06f2d3419e37383b002fe7db3da02",
                         "installed_by": ["modules"]
                     },
+                    "gatk4/createsequencedictionary": {
+                        "branch": "master",
+                        "git_sha": "3ecf9eb9ab27caca69736d3d411a60d53c3383e1",
+                        "installed_by": ["modules"]
+                    },
+                    "gatk4/haplotypecaller": {
+                        "branch": "master",
+                        "git_sha": "a727b680a30724b24ae4d346c9f95ee37a1691f1",
+                        "installed_by": ["modules"]
+                    },
                     "gatk4/markduplicates": {
                         "branch": "master",
                         "git_sha": "9804fc814f848fd7100b2203e35ff6d5321d031f",

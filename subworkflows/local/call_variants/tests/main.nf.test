@@ -1,0 +1,53 @@
+nextflow_workflow {
+    name "Test CALL_VARIANTS"
+    script "../main.nf"
+    workflow "CALL_VARIANTS"
+
+    setup {
+        run("ALIGN_READS") {
+            script "../../align_reads/main.nf"
+            workflow {
+                """
+                input[0] = Channel.of([
+                    [ id:'test', single_end:false ],
+                    [ file("\${projectDir}/tests/data/test_R1.fastq.gz", checkIfExists: true),
+                      file("\${projectDir}/tests/data/test_R2.fastq.gz", checkIfExists: true) ]
+                ])
+                input[1] = Channel.of([
+                    [ id:'testchr' ],
+                    file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true)
+                ])
+                """
+            }
+        }
+        run("MARK_DUPLICATES") {
+            script "../../mark_duplicates/main.nf"
+            workflow {
+                """
+                input[0] = ALIGN_READS.out.bam
+                input[1] = file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true)
+                input[2] = file("\${projectDir}/tests/data/testchr.fa.fai", checkIfExists: true)
+                """
+            }
+        }
+    }
+
+    test("calls variants on the fixture") {
+        when {
+            workflow {
+                """
+                input[0] = MARK_DUPLICATES.out.bam
+                input[1] = MARK_DUPLICATES.out.bai
+                input[2] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
+                input[3] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa.fai", checkIfExists: true) ])
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.vcf.size() == 1
+            def vcf = file(workflow.out.vcf[0][1])
+            assert vcf.exists() && vcf.size() > 500
+        }
+    }
+}
