@@ -11,6 +11,7 @@ cd $HOME/varval-pipeline
 nextflow run . -profile slurm,singularity \
   --input tests/data/samplesheet_chr21.csv \
   --score_region chr21 \
+  --bwa_index /scratch/kulkarni.vedan/varval/refs/bwa \
   --fasta $S/refs/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna \
   --truth_vcf $S/data/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz \
   --truth_bed $S/data/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed \

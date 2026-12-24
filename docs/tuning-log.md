@@ -36,3 +36,11 @@ Ts/Tv of kept SNPs rose from 1.849 (unfiltered) to 1.95 at MQ<40, independent ev
 that filtering removes mostly noise. Truth set Ts/Tv is 2.148.
 
 Tuning stopped after four runs to avoid fitting noise on a single chromosome.
+
+## Pipeline reproduces the hand-run result
+
+The Nextflow pipeline was run on chr21 on 2026-12-23 and reproduced the manual
+mq30 result exactly: SNP recall 0.989902, precision 0.989202 (TP 44602, FN 455,
+FP 487); indel recall 0.988664, precision 0.990604. Raw QUERY.TOTAL differed by
+7 records, all outside the trusted regions, so scores were unaffected.
+
