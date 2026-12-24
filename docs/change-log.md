@@ -1,0 +1,89 @@
+# Change log
+
+Decisions, versions and fixes for the varval pipeline. Any change to a tool
+version, container, reference, filter threshold or acceptance criterion
+triggers a full revalidation.
+
+## Tool versions (frozen 2026-12-23)
+
+| Tool | Version |
+| --- | --- |
+| bwa | 0.7.19-r1273 |
+| samtools | 1.25 |
+| bcftools | 1.25 |
+| GATK | 4.6.2.0 |
+| hap.py | 0.3.12 (docker.io/jmcdani20/hap.py:v0.3.12) |
+| Nextflow | 26.10.9 |
+| nf-core/tools | 4.2.2 |
+| nf-test | 0.9.5 |
+
+## Reference and answer key
+
+- Reference: GRCh38 no-alt analysis set, GCA_000001405.15.
+- Answer key: GIAB v4.2.1, `noinconsistent` trusted-region BED.
+- GIAB now marks v4.2.1 as deprecated for HG002 in favour of v5.0q, which is
+  still a draft. v4.2.1 remains primary so results compare with published work.
+
+## Decisions
+
+### Aligner: BWA-MEM, not BWA-MEM2
+
+BWA-MEM2 produces the same alignments faster, but building its index peaks near
+72 GB of memory, too close to the 62 GB available on Explorer's smaller nodes.
+BWA-MEM's index is about 5 GB and built in 55 minutes with 16 GB requested.
+
+### Filter threshold: MQ < 30, not the GATK default of 40
+
+Counting which filters fired on the 10,055 SNPs removed at GATK defaults:
+MQ<40 on 7,134; QD<2 on 2,879; SOR>4 on 570; MQRankSum on 125; FS>60 on 69;
+ReadPosRankSum on 1. MQ dominated, so it was the only threshold worth moving.
+
+Loosening it to 30 recovered 184 true variants at the cost of 148 extra false
+positives, and gave the best F1 of four runs. Recall is weighted above precision
+because a missed variant is a missed finding.
+
+The cause is chr21's shared repeat regions with the other acrocentric
+chromosomes: about 4.4% of reads map to chrUn_GL000220v1 and
+chr22_KI270733v1_random, and reads in those repeats carry low mapping quality.
+
+Tuning stopped after four runs to avoid fitting noise on a single chromosome.
+All tuning was done on chr21; chr20 is reserved for the single reported run.
+
+### hap.py: local module with a substituted container
+
+The nf-core hap.py container has no RTG Tools, which `--engine=vcfeval`
+requires. A local module in `modules/local/happy` uses
+`docker.io/jmcdani20/hap.py:v0.3.12`, which bundles RTG and is the image
+DeepVariant's published HG002 benchmarks used, so scores stay comparable with
+both the manual tuning runs and published figures.
+
+## Bugs found by the module tests
+
+1. BWA_MEM produced BAMs with no read group, which crashed MarkDuplicates.
+   Fixed with `ext.args` in `conf/modules.config`.
+2. MarkDuplicates was given the same filename for input and output. Fixed with
+   `ext.prefix`.
+3. MarkDuplicates produced no BAM index, which HaplotypeCaller needs. Fixed
+   with `--CREATE_INDEX true`.
+4. The nf-core hap.py container lacks RTG Tools (see above).
+5. The nf-core hap.py module passes query before truth on the command line,
+   which would have swapped recall and precision.
+6. A hard-coded `-l chr21` in the scoring config broke the test fixture and
+   would have been wrong for the chr20 run. Replaced with a `score_region`
+   parameter.
+
+## Environment notes
+
+- nf-test and conda installs must run on a compute node; the login node's
+  memory limit kills them.
+- The container profile differs by environment: Apptainer on Explorer, Docker
+  in GitHub Actions. It is passed on the command line rather than hard-coded.
+- The pipeline takes a prebuilt bwa index via `--bwa_index`, avoiding a
+  55-minute rebuild on every run.
+
+## Validation status
+
+The Nextflow pipeline was run on chr21 on 2026-12-23 and reproduced the manual
+mq30 result exactly: SNP recall 0.989902, precision 0.989202 (TP 44602, FN 455,
+FP 487); indel recall 0.988664, precision 0.990604. Raw QUERY.TOTAL differed by
+7 records, all outside the trusted regions, so scores were unaffected.
