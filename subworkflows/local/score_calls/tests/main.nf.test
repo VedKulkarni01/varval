@@ -13,6 +13,7 @@ nextflow_workflow {
                 input[1] = Channel.of([ vcf, bed ])
                 input[2] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa", checkIfExists: true) ])
                 input[3] = Channel.of([ [ id:'testchr' ], file("\${projectDir}/tests/data/testchr.fa.fai", checkIfExists: true) ])
+                input[4] = Channel.value([ [ id:'strat' ], [], [] ])
                 """
             }
         }

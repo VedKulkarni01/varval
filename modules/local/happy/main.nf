@@ -12,6 +12,7 @@ process HAPPY_LOCAL {
     tuple val(meta), path(query_vcf), path(truth_vcf), path(regions_bed)
     tuple val(meta2), path(fasta)
     tuple val(meta3), path(fai)
+    tuple val(meta4), path(strat_tsv), path(strat_dir)
 
     output:
     tuple val(meta), path("*.summary.csv") , emit: summary_csv
@@ -24,6 +25,7 @@ process HAPPY_LOCAL {
     script:
     def args   = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
+    def strat  = strat_tsv ? "--stratification ${strat_tsv}" : ""
     """
     /opt/hap.py/bin/hap.py \\
         $truth_vcf \\
@@ -31,6 +33,7 @@ process HAPPY_LOCAL {
         -f $regions_bed \\
         -r $fasta \\
         --threads $task.cpus \\
+        $strat \\
         $args \\
         -o $prefix
 

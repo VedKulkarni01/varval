@@ -64,7 +64,10 @@ workflow VARVAL {
 
     def ch_truth = channel.value([ file(params.truth_vcf, checkIfExists: true),
                                    file(params.truth_bed, checkIfExists: true) ])
-    SCORE_CALLS(FILTER_VARIANTS.out.vcf.map{ m, v -> [m, v] }, ch_truth, ch_fasta, ch_fai)
+    def ch_strat = params.strat_tsv
+        ? channel.value([ [id: 'strat'], file(params.strat_tsv, checkIfExists: true), file(params.strat_dir, checkIfExists: true) ])
+        : channel.value([ [id: 'strat'], [], [] ])
+    SCORE_CALLS(FILTER_VARIANTS.out.vcf.map{ m, v -> [m, v] }, ch_truth, ch_fasta, ch_fai, ch_strat)
 
     ch_multiqc_files = ch_multiqc_files.mix(MARK_DUPLICATES.out.metrics.map{ _m, f -> f })
 
