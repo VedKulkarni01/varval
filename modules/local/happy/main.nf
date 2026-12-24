@@ -26,7 +26,11 @@ process HAPPY_LOCAL {
     def args   = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def strat  = strat_tsv ? "--stratification ${strat_tsv}" : ""
+    // hap.py resolves the TSV's BED paths relative to the working directory, so
+    // link the stratification subfolders in here rather than changing directory.
+    def link   = strat_dir ? "for d in ${strat_dir}/*/; do ln -sf \"\$d\" .; done" : "true"
     """
+    $link
     /opt/hap.py/bin/hap.py \\
         $truth_vcf \\
         $query_vcf \\
