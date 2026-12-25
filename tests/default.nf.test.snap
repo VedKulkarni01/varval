@@ -79,6 +79,8 @@
                 "happy",
                 "happy/test.happy.extended.csv",
                 "happy/test.happy.summary.csv",
+                "happy/test.happy.vcf.gz",
+                "happy/test.happy.vcf.gz.tbi",
                 "multiqc",
                 "multiqc/multiqc_data",
                 "multiqc/multiqc_data/fastqc-status-check-heatmap.txt",
@@ -106,9 +108,6 @@
                 "multiqc/multiqc_data/picard_QualityScoreDistribution_histogram.txt",
                 "multiqc/multiqc_data/picard_deduplication.txt",
                 "multiqc/multiqc_plots",
-                "multiqc/multiqc_plots/pdf",
-                "multiqc/multiqc_plots/png",
-                "multiqc/multiqc_plots/svg",
                 "multiqc/multiqc_report.html",
                 "pipeline_info",
                 "pipeline_info/varval_software_mqc_versions.yml",
@@ -122,10 +121,12 @@
             ],
             [
                 "test.happy.summary.csv:md5,0969048c031b58c2dddd9b8a58024fea",
+                "test.happy.vcf.gz:md5,4f829c0561d1853b1aa4992e15ee0bc5",
+                "test.happy.vcf.gz.tbi:md5,3460f191c2b2c2f7937fbf42b3047031",
                 "testchr.fa.fai:md5,f4e34515d13fe8f9df0d7315fc412ff6"
             ]
         ],
-        "timestamp": "2026-12-25T17:28:12.847662048",
+        "timestamp": "2026-12-25T18:47:40.496239475",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.9"
