@@ -18,6 +18,24 @@ nextflow_pipeline {
             // stable_content: All files in ${params.outdir}/ with stable content
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
             assert workflow.success
+
+            // Content checks that survive path and timestamp differences between
+            // machines, since most output checksums are necessarily ignored.
+            def happy = file("$outputDir/happy/test.happy.summary.csv")
+            assert happy.exists()
+            // Only the PASS rows: the truth file holds the pipeline's PASS calls, so the
+            // ALL rows legitimately count filtered variants as false positives.
+            def rows = happy.readLines().findAll { it.startsWith('SNP,PASS') || it.startsWith('INDEL,PASS') }
+            assert rows.size() >= 2
+            // The fixture's truth file is a copy of the pipeline's own PASS calls, so
+            // scoring against it must give 1.0. This detects unintended drift in variant
+            // calling; it does not establish accuracy. Accuracy comes from the chr20 run
+            // against the GIAB benchmark (see docs/results/).
+            rows.each { r ->
+                def f = r.split(',')
+                assert f[10] as Double == 1.0 : "recall not 1.0 in: $r"
+                assert f[11] as Double == 1.0 : "precision not 1.0 in: $r"
+            }
             assertAll(
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
