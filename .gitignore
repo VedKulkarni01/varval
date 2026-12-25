@@ -14,3 +14,4 @@ null/
 
 !docs/results/
 !docs/results/*.csv
+tests/data/samplesheet_test_abs.csv

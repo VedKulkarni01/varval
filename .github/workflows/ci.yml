@@ -47,5 +47,11 @@ jobs:
       - name: Run subworkflow tests
         run: nf-test test subworkflows/local/
 
+      - name: Write samplesheet with absolute paths
+        run: |
+          printf 'sample,fastq_1,fastq_2\n' > tests/data/samplesheet_test_abs.csv
+          printf 'test,%s/tests/data/test_R1.fastq.gz,%s/tests/data/test_R2.fastq.gz\n' "$PWD" "$PWD" >> tests/data/samplesheet_test_abs.csv
+          cat tests/data/samplesheet_test_abs.csv
+
       - name: Run pipeline test
         run: nf-test test tests/default.nf.test
