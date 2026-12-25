@@ -17,6 +17,8 @@ process HAPPY_LOCAL {
     output:
     tuple val(meta), path("*.summary.csv") , emit: summary_csv
     tuple val(meta), path("*.extended.csv"), emit: extended_csv
+    tuple val(meta), path("*.vcf.gz")       , emit: vcf, optional: true
+    tuple val(meta), path("*.vcf.gz.tbi")   , emit: tbi, optional: true
     path "versions.yml"                    , emit: versions
 
     when:
