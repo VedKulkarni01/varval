@@ -12,6 +12,7 @@ concurrency:
 
 env:
   NXF_ANSI_LOG: false
+  NFT_PROFILE: test,docker
 
 jobs:
   test:
@@ -44,7 +45,7 @@ jobs:
           nf-test version
 
       - name: Run subworkflow tests
-        run: nf-test test subworkflows/local/ --profile docker
+        run: nf-test test subworkflows/local/
 
       - name: Run pipeline test
-        run: nf-test test tests/default.nf.test --profile docker
+        run: nf-test test tests/default.nf.test
