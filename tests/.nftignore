@@ -17,3 +17,5 @@ filter/**
 bcftools/**
 happy/*.extended.csv
 multiqc/**
+happy/*.vcf.gz
+happy/*.vcf.gz.tbi

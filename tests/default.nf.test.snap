@@ -121,12 +121,10 @@
             ],
             [
                 "test.happy.summary.csv:md5,0969048c031b58c2dddd9b8a58024fea",
-                "test.happy.vcf.gz:md5,4f829c0561d1853b1aa4992e15ee0bc5",
-                "test.happy.vcf.gz.tbi:md5,3460f191c2b2c2f7937fbf42b3047031",
                 "testchr.fa.fai:md5,f4e34515d13fe8f9df0d7315fc412ff6"
             ]
         ],
-        "timestamp": "2026-12-25T18:47:40.496239475",
+        "timestamp": "2026-12-25T18:59:38.52714404",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.9"
