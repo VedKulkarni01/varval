@@ -1,0 +1,82 @@
+"""Tests for the grounding checker.
+
+The checker is the only thing standing between a fabricated figure and a signed
+report, so these tests try to break it rather than confirm it works.
+"""
+import pytest
+
+from varval_agent.checker import check, collect_values
+
+# The real chr20 figures, as the agent would be given them.
+DATA = collect_values(
+    [0.993453, 0.993581, 0.991205, 0.994031],          # recall, precision
+    [71333, 70866, 467, 458, 11256, 11157, 99, 67],    # counts
+    [0.857877, 0.999189, 0.814687, 0.940397],          # per-stratum
+)
+
+
+def test_accepts_percentages():
+    r = check("SNP recall was 99.35%.", DATA)
+    assert r.ok and len(r.grounded) == 1
+
+
+def test_accepts_decimals():
+    r = check("SNP recall was 0.993453.", DATA)
+    assert r.ok
+
+
+def test_accepts_thousands_separator():
+    r = check("There were 70,866 true positives.", DATA)
+    assert r.ok
+
+
+def test_catches_fabrication():
+    r = check("Coverage averaged 42.7x.", DATA)
+    assert not r.ok
+    assert r.ungrounded[0].text == "42.7"
+
+
+def test_catches_plausible_fabrication():
+    """A wrong figure close to a real one must still fail."""
+    r = check("SNP recall was 99.45%.", DATA)
+    assert not r.ok
+
+
+def test_rounding_is_allowed():
+    """99.3% should match 0.993453 at the precision given."""
+    r = check("SNP recall was 99.3%.", DATA)
+    assert r.ok
+
+
+def test_precision_sets_the_bar():
+    """A four-decimal claim must be right to four decimals."""
+    assert not check("Recall was 0.9934.", DATA).ok      # actual 0.993453
+    assert check("Recall was 0.9935.", DATA).ok
+
+
+def test_skips_structural_numbers():
+    r = check("The chr20 run used GRCh38 and v1.0.1 on 2026-12-24.", DATA)
+    assert r.ok and not r.ungrounded
+
+
+def test_structural_line_still_checks_real_figures():
+    """A line naming chr20 must not get a free pass on a fabricated figure."""
+    r = check("On chr20, SNP recall was 97.12%.", DATA)
+    assert not r.ok, "a fabricated figure hid behind a chromosome name"
+
+
+def test_flags_ambiguity():
+    """71333 appears twice in the data, as truth total for SNPs in two strata."""
+    data = collect_values([0.5, 0.5])
+    r = check("The value was 0.5.", data)
+    assert r.ambiguous and r.ok   # ambiguous does not block
+
+
+def test_empty_draft():
+    r = check("", DATA)
+    assert r.ok and not r.grounded
+
+
+def test_prose_without_numbers():
+    r = check("The pipeline met every acceptance criterion.", DATA)
+    assert r.ok
