@@ -40,8 +40,11 @@ jobs:
 
       - name: Install nf-test
         run: |
-          curl -fsSL https://get.nf-test.com | bash
-          sudo mv nf-test /usr/local/bin/
+          NFT_VER=0.9.5
+          curl -fsSL -o nf-test.tar.gz \
+            "https://github.com/askimed/nf-test/releases/download/v${NFT_VER}/nf-test-${NFT_VER}.tar.gz"
+          tar -xzf nf-test.tar.gz
+          sudo mv nf-test.jar nf-test /usr/local/bin/
           nf-test version
 
       - name: Run subworkflow tests
