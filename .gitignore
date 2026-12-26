@@ -15,3 +15,6 @@ null/
 !docs/results/
 !docs/results/*.csv
 tests/data/samplesheet_test_abs.csv
+nf-test
+nf-test.jar
+nf-test.tar.gz
