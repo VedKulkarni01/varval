@@ -1,91 +1,116 @@
-# VedKulkarni01/varval
+# varval
 
-[![Open in GitHub Codespaces](https://img.shields.io/badge/Open_In_GitHub_Codespaces-black?labelColor=grey&logo=github)](https://github.com/codespaces/new/VedKulkarni01/varval)
-[![GitHub Actions CI Status](https://github.com/VedKulkarni01/varval/actions/workflows/nf-test.yml/badge.svg)](https://github.com/VedKulkarni01/varval/actions/workflows/nf-test.yml)
-[![GitHub Actions Linting Status](https://github.com/VedKulkarni01/varval/actions/workflows/linting.yml/badge.svg)](https://github.com/VedKulkarni01/varval/actions/workflows/linting.yml)[![Cite with Zenodo](http://img.shields.io/badge/DOI-10.5281/zenodo.XXXXXXX-1073c8?labelColor=000000)](https://doi.org/10.5281/zenodo.XXXXXXX)
+[![CI](https://github.com/VedKulkarni01/varval/actions/workflows/ci.yml/badge.svg)](https://github.com/VedKulkarni01/varval/actions/workflows/ci.yml)
+[![Nextflow](https://img.shields.io/badge/nextflow-%E2%89%A525.10.4-brightgreen)](https://www.nextflow.io/)
 [![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)
 
-[![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.10.4-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
-[![nf-core template version](https://img.shields.io/badge/nf--core_template-4.2.2-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/4.2.2)
-[![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)
-[![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
-[![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
-[![Launch on Seqera Platform](https://img.shields.io/badge/Launch%20%F0%9F%9A%80-Seqera%20Platform-%234256e7)](https://cloud.seqera.io/launch?pipeline=https://github.com/VedKulkarni01/varval)
+A germline short-variant calling pipeline for Illumina short reads, validated
+against the Genome in a Bottle benchmark.
 
-## Introduction
+**On HG002 chromosome 20, scored against GIAB v4.2.1 inside its high-confidence
+regions: SNP recall 99.35%, precision 99.36%; indel recall 99.12%, precision
+99.40%.**
 
-**VedKulkarni01/varval** is a bioinformatics pipeline that ...
+Performance is not uniform across the genome. SNP recall is 99.92% in easy
+regions but **85.79% in low-mappability regions**, and precision falls to
+**81.47% in segmental duplications**. The per-stratum breakdown is in
+[`docs/results/`](docs/results/).
 
-<!-- TODO nf-core:
-   Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the
-   major pipeline sections and the types of output it produces. You're giving an overview to someone new
-   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction
--->
+> This is a research-use analytical validation. It is not a clinically
+> validated test.
 
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))2. Present QC for raw reads ([`MultiQC`](http://multiqc.info/))
+## What it does
+
+FASTQ in, annotated and scored VCF out:
+
+| Step | Tool |
+| --- | --- |
+| Read QC | FastQC |
+| Align and sort | BWA-MEM, samtools |
+| Mark duplicates | GATK MarkDuplicates |
+| Call variants | GATK HaplotypeCaller |
+| Filter | GATK VariantFiltration (SNPs and indels separately) |
+| Normalize | bcftools norm |
+| Score against a truth set | hap.py 0.3.12 with the vcfeval engine |
+| Summarize | MultiQC |
 
 ## Usage
 
-> [!NOTE]
-> If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
-
-<!-- TODO nf-core: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.
-     Explain what rows and columns represent. For instance (please edit as appropriate):
-
-First, prepare a samplesheet with your input data that looks as follows:
+```bash
+nextflow run VedKulkarni01/varval \
+  -profile <docker|singularity> \
+  --input samplesheet.csv \
+  --fasta /path/to/GRCh38.fna \
+  --truth_vcf /path/to/benchmark.vcf.gz \
+  --truth_bed /path/to/benchmark_regions.bed \
+  --outdir results
+```
 
 `samplesheet.csv`:
 
 ```csv
 sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
+HG002,/abs/path/R1.fastq.gz,/abs/path/R2.fastq.gz
 ```
 
-Each row represents a fastq file (single-end) or a pair of fastq files (paired end).
+Useful options: `--bwa_index` to reuse a prebuilt index, `--score_region chr20`
+to restrict scoring to one chromosome, `--strat_tsv` and `--strat_dir` for a
+per-stratum breakdown. Add `-profile slurm` on a SLURM cluster.
 
--->
+## Validation
 
-Now, you can run the pipeline using:
+| | Recall | Precision | F1 |
+| --- | --- | --- | --- |
+| SNP | 0.9935 | 0.9936 | 0.9935 |
+| Indel | 0.9912 | 0.9940 | 0.9926 |
 
-<!-- TODO nf-core: update the following command to include all required parameters for a minimal example -->
+HG002, chromosome 20, 35x Illumina 2×151, GRCh38 no-alt analysis set, GIAB
+v4.2.1 `noinconsistent` regions, hap.py PASS rows. 71,333 truth SNPs and 11,256
+truth indels.
 
-```bash
-nextflow run VedKulkarni01/varval \
-   -profile <docker/singularity/.../institute> \
-   --input samplesheet.csv \
-   --outdir <OUTDIR>
-```
+Filter thresholds were tuned on chromosome 21 only. Acceptance criteria were
+committed before the chromosome 20 run (see `git log` for
+[`assets/acceptance_criteria.yaml`](assets/acceptance_criteria.yaml)), and the
+run met all of them.
 
-> [!WARNING]
-> Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
+- [`docs/tuning-log.md`](docs/tuning-log.md) — four tuning runs with the
+  evidence for each threshold choice
+- [`docs/change-log.md`](docs/change-log.md) — decisions, tool versions, and the
+  bugs the module tests caught
+- [`docs/results/`](docs/results/) — summary and per-stratum results, and the
+  error-review samples
+
+### Error review
+
+A sample of 20 false positives and 20 false negatives was examined by hand. The
+false positives share a signature: heterozygous calls with 14–27% allele
+fraction, clustered in a few repeat-rich regions near the centromere. The missed
+variants split into four causes: low allele fraction (8/20), no alt-supporting
+reads despite adequate depth (6/20), near-zero coverage (3/20), and indel
+representation differences (3/20).
+
+## Limitations
+
+- One sample (HG002), two chromosomes (20 and 21)
+- Illumina short reads only; GRCh38 only
+- Small variants only — no structural variants or copy number
+- Recall and precision drop substantially in low-mappability regions and
+  segmental duplications
+- Coding-region indel counts are too small on these chromosomes to support a
+  percentage (11 of 11 on chr20, 7 of 8 on chr21)
+- Scoring is restricted to the truth set's high-confidence regions; roughly a
+  third of called variants fall outside them and are not assessed
+
+## Reproducibility
+
+Every tool runs in a pinned container. `data/MANIFEST.tsv` records the source,
+version and SHA-256 checksum of every input. CI runs the full test suite under
+Docker on every push; the pipeline was validated under Apptainer on an HPC
+cluster. Output file lists, tool versions and accuracy metrics match exactly
+between the two environments.
 
 ## Credits
 
-VedKulkarni01/varval was originally written by VedKulkarni01.
-
-We thank the following people for their extensive assistance in the development of this pipeline:
-
-<!-- TODO nf-core: If applicable, make list of people who have also contributed -->
-
-## Contributions and Support
-
-If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).
-
-## Citations
-
-<!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->
-<!-- If you use VedKulkarni01/varval for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
-
-<!-- TODO nf-core: Add bibliography of tools and data used in your pipeline -->
-
-An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
-
-This pipeline uses code and infrastructure developed and maintained by the [nf-core](https://nf-co.re) community, reused here under the [MIT license](https://github.com/nf-core/tools/blob/main/LICENSE).
-
-> **The nf-core framework for community-curated bioinformatics pipelines.**
->
-> Philip Ewels, Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm, Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.
->
-> _Nat Biotechnol._ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x).
+Built with [Nextflow](https://www.nextflow.io/) and modules from
+[nf-core](https://nf-co.re/). Benchmark data from the
+[Genome in a Bottle Consortium](https://www.nist.gov/programs-projects/genome-bottle).
