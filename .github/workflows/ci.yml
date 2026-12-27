@@ -38,6 +38,12 @@ jobs:
           sudo mv nextflow /usr/local/bin/
           nextflow -version
 
+      - name: Cache nf-test plugins
+        uses: actions/cache@v4
+        with:
+          path: .nf-test/plugins
+          key: nf-test-plugins-${{ runner.os }}
+
       - name: Install nf-test
         run: |
           NFT_VER=0.9.5

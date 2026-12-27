@@ -168,3 +168,15 @@ difference being per-task VM provisioning.
 
 Different scheduler, different container engine, different hardware, identical
 variant calls.
+
+### CI reliability: external fetches at startup
+
+CI has failed twice on external service availability rather than on code:
+
+- `get.nf-test.com` returned HTTP 403 (fixed by pinning the installer to a
+  specific GitHub release, which also makes the test environment reproducible)
+- the nf-test plugin registry at raw.githubusercontent.com returned HTTP 503,
+  twice (mitigated by caching `.nf-test/plugins` between runs)
+
+Both are fetches made at startup, before any test runs. A build is only as
+available as the services it reaches out to when it begins.
