@@ -28,6 +28,21 @@ _SKIP_CONTEXT = re.compile(
     re.IGNORECASE,
 )
 
+# Labels that contain digits but assert nothing about results. These are removed
+# from the line before matching, so a real figure elsewhere on the same line is
+# still checked. Removing only the label is narrower, and therefore safer, than
+# skipping the whole line.
+_LABELS = re.compile(
+    r"(chromosome[\s\u2010-\u2015\-]*\d+"
+    r"|chr[\s\u2010-\u2015\-]*\d+"
+    r"|sha-?256"
+    r"|v\d+(?:\.\d+)+"
+    r"|GRCh\d+"
+    r"|\b[0-9a-f]{8,}\b"
+    r"|\b20\d\d-\d\d-\d\d)",
+    re.IGNORECASE,
+)
+
 
 @dataclass
 class Finding:
@@ -57,6 +72,24 @@ class CheckResult:
         )
 
 
+_THOUSANDS = re.compile(r"(?<=\d)[\u00a0\u202f\u2009 ](?=\d{3}(?!\d))")
+
+
+def _normalise(line: str) -> str:
+    """Join digits split by space-like thousands separators.
+
+    Models often write 70 866 rather than 70,866, using a non-breaking or thin
+    space. Without this the checker splits the figure in two and reports both
+    halves as fabrications, which is the worst failure direction: a checker that
+    raises false alarms stops being read.
+    """
+    prev = None
+    while prev != line:
+        prev = line
+        line = _THOUSANDS.sub("", line)
+    return line
+
+
 def _decimals(text: str) -> int:
     return len(text.split(".")[1]) if "." in text else 0
 
@@ -78,7 +111,7 @@ def check(draft: str, data_values: list[float]) -> CheckResult:
     for line_no, line in enumerate(draft.splitlines(), start=1):
         if _SKIP_CONTEXT.search(line) and not re.search(r"\d\.\d{3}|\d{2}\.\d{2}\s*%", line):
             continue
-        for raw, pct in _NUMBER.findall(line):
+        for raw, pct in _NUMBER.findall(_LABELS.sub(" ", _normalise(line))):
             clean = raw.replace(",", "")
             try:
                 value = float(clean)

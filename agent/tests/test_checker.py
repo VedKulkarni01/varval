@@ -80,3 +80,42 @@ def test_empty_draft():
 def test_prose_without_numbers():
     r = check("The pipeline met every acceptance criterion.", DATA)
     assert r.ok
+
+
+def test_non_breaking_space_separator():
+    """Models write 70 866 with a non-breaking space; it must still match."""
+    assert check("There were 70\u00a0866 true positives.", DATA).ok
+
+
+def test_thin_space_separator():
+    assert check("There were 70\u2009866 true positives.", DATA).ok
+
+
+def test_plain_space_separator():
+    assert check("There were 70 866 true positives.", DATA).ok
+
+
+def test_long_number_with_separators():
+    data = collect_values([1234567])
+    assert check("The count was 1 234 567.", data).ok
+
+
+def test_separator_fix_does_not_mask_fabrication():
+    """Joining digits must not accidentally create a matching number."""
+    assert not check("There were 70 999 true positives.", DATA).ok
+
+
+def test_chromosome_written_in_words():
+    """'chromosome 20' and 'chromosome-20' name a chromosome, not a result."""
+    assert check("The chromosome 20 run passed.", DATA).ok
+    assert check("The chromosome\u201120 run passed.", DATA).ok
+    assert check("Chromosome-20 metrics follow.", DATA).ok
+
+
+def test_sha256_is_not_a_measurement():
+    assert check("Criteria file sha256 fc33a9fc0ef332fe.", DATA).ok
+
+
+def test_label_skipping_does_not_hide_a_fabrication():
+    """A line naming a chromosome must still have its real figures checked."""
+    assert not check("On chromosome 20, SNP recall was 94.12%.", DATA).ok
