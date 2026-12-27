@@ -134,3 +134,13 @@ def test_heading_with_a_real_figure_is_still_checked():
 
 def test_sha256_inline():
     assert check("See the criteria file sha256 digest for provenance.", DATA).ok
+
+
+def test_decimal_grouping_separator():
+    """Models also group digits after the decimal point: 0.999 189."""
+    assert check("Recall was 0.999 189.", DATA + [0.999189]).ok
+    assert check("Recall was 0.999\u2009189.", DATA + [0.999189]).ok
+
+
+def test_decimal_grouping_does_not_mask_fabrication():
+    assert not check("Recall was 0.912 345.", DATA).ok

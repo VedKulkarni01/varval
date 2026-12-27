@@ -7,7 +7,10 @@ Two tiers, reported separately:
 
   - ungrounded: the figure matches nothing in the data. A fabrication.
   - ambiguous:  the figure appears in the data more than once, so this module
-                cannot confirm the sentence refers to the right one.
+                cannot confirm the sentence refers to the right one. This is the
+                common case, not an exception: the overall and TS_contained rows
+                are near-identical, so most correct citations match twice. A low
+                "uniquely matched" count therefore says nothing about quality.
 
 What this does NOT check: whether the reasoning is sound, whether anything
 important was omitted, or whether a figure is attributed to the right thing.
@@ -65,15 +68,23 @@ class CheckResult:
         """True when nothing was fabricated. Ambiguity does not block."""
         return not self.ungrounded
 
+    @property
+    def present(self) -> int:
+        """Figures found in the data, whether or not the match is unique."""
+        return len(self.grounded) + len(self.ambiguous)
+
     def summary(self) -> str:
         return (
-            f"{len(self.grounded)} grounded, "
-            f"{len(self.ambiguous)} ambiguous, "
-            f"{len(self.ungrounded)} ungrounded"
+            f"{self.present} present in data "
+            f"({len(self.grounded)} uniquely matched), "
+            f"{len(self.ungrounded)} not found"
         )
 
 
-_THOUSANDS = re.compile(r"(?<=\d)[\u00a0\u202f\u2009 ](?=\d{3}(?!\d))")
+# Digit-grouping separators, used both before and after the decimal point:
+# models write 70 866 and 0.999 189. Any space-like character between two
+# digits is treated as grouping, never as a boundary between two figures.
+_THOUSANDS = re.compile(r"(?<=\d)[\u00a0\u202f\u2009 ](?=\d)")
 
 
 def _normalise(line: str) -> str:

@@ -22,7 +22,10 @@ Rules you must follow:
 - Report only PASS-row figures. The ALL rows include variants the filters
   rejected and understate precision.
 - Strata returned by get_small_strata must be cited as fractions ("11 of 11"),
-  never as percentages. Their denominators are too small.
+  never as percentages. Their denominators are too small. Do not compute a
+  percentage, recall, precision or F1 from a fraction. If a figure was not
+  returned by a tool, it does not exist and must not appear in the draft, even
+  marked as derived.
 - Never state a number that did not come from a tool result. If you need a
   figure you do not have, say so instead of estimating.
 - The verdict comes from get_verdict and is computed by code. Report it as it
