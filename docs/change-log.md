@@ -131,3 +131,24 @@ The grounded/ambiguous split is weaker than it appears: the overall and
 TS_contained rows are near-identical, so most correct citations match more than
 one data value. The checker verifies that a figure exists in the data, not that
 it is attributed correctly.
+
+### Google Batch: the default compute service account has no roles
+
+The first Batch run failed with "no VM has agent reporting correctly within the
+time window 1080 seconds". The VM started but never reported, and the job timed
+out after 18 minutes with runDuration 0s.
+
+Cause: on this project the default Compute Engine service account
+(<project-number>-compute@developer.gserviceaccount.com) had no IAM bindings at
+all. Newer Google projects no longer grant it Editor automatically. Batch VMs
+run as that account, so the agent could not report status, read the buckets or
+write logs.
+
+Granting batch.agentReporter, storage.objectAdmin, logging.logWriter and
+artifactregistry.reader fixed it; the fixture then ran all 15 processes
+successfully.
+
+The Nextflow output did not point at this. `gcloud batch jobs describe` did.
+
+Timing: 15m 22s on Batch against ~3 min on Explorer for the same 50 kb fixture,
+the difference being per-task VM provisioning.
