@@ -152,3 +152,19 @@ The Nextflow output did not point at this. `gcloud batch jobs describe` did.
 
 Timing: 15m 22s on Batch against ~3 min on Explorer for the same 50 kb fixture,
 the difference being per-task VM provisioning.
+
+### Cloud reproducibility, verified (2026-12-27)
+
+The chr20 run was repeated on Google Cloud Batch with the same inputs, read
+from Cloud Storage. Compared with the Explorer (SLURM + Apptainer) run:
+
+- hap.py summary identical to six decimal places, including raw TP/FN/FP counts
+  and Ti/Tv ratios
+- `bcftools isec` on the two normalised VCFs: 0 records private to either run,
+  136,208 shared
+
+Timing: 2h 23m on Batch (9.5 CPU-hours) against 1h 25m on Explorer, the
+difference being per-task VM provisioning.
+
+Different scheduler, different container engine, different hardware, identical
+variant calls.
