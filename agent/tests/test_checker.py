@@ -119,3 +119,18 @@ def test_sha256_is_not_a_measurement():
 def test_label_skipping_does_not_hide_a_fabrication():
     """A line naming a chromosome must still have its real figures checked."""
     assert not check("On chromosome 20, SNP recall was 94.12%.", DATA).ok
+
+
+def test_markdown_heading_numbers_ignored():
+    """Section numbers in headings are structure, not measurements."""
+    assert check("### 2. Headline performance", DATA).ok
+    assert check("#### 3.1. Stratified contexts", DATA).ok
+
+
+def test_heading_with_a_real_figure_is_still_checked():
+    """A heading quoting a fabricated figure must not pass."""
+    assert not check("### 2. Recall was 91.40%", DATA).ok
+
+
+def test_sha256_inline():
+    assert check("See the criteria file sha256 digest for provenance.", DATA).ok

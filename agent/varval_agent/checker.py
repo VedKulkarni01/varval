@@ -36,11 +36,12 @@ _LABELS = re.compile(
     r"(chromosome[\s\u2010-\u2015\-]*\d+"
     r"|chr[\s\u2010-\u2015\-]*\d+"
     r"|sha-?256"
+    r"|^#{1,6}\s*\d+(?:\.\d+)*\.?"       # Markdown heading numbers
     r"|v\d+(?:\.\d+)+"
     r"|GRCh\d+"
     r"|\b[0-9a-f]{8,}\b"
     r"|\b20\d\d-\d\d-\d\d)",
-    re.IGNORECASE,
+    re.IGNORECASE | re.MULTILINE,
 )
 
 
