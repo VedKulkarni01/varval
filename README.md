@@ -104,10 +104,20 @@ representation differences (3/20).
 ## Reproducibility
 
 Every tool runs in a pinned container. `data/MANIFEST.tsv` records the source,
-version and SHA-256 checksum of every input. CI runs the full test suite under
-Docker on every push; the pipeline was validated under Apptainer on an HPC
-cluster. Output file lists, tool versions and accuracy metrics match exactly
-between the two environments.
+version and SHA-256 checksum of every input.
+
+The pipeline has been run in three environments: an HPC cluster (SLURM with
+Apptainer), GitHub Actions (Docker), and Google Cloud Batch with inputs and
+outputs in Cloud Storage.
+
+The chromosome 20 run was repeated on Google Cloud and compared against the
+HPC result. The hap.py summary matched to six decimal places, including the
+raw true-positive, false-negative and false-positive counts. `bcftools isec`
+on the two normalised VCFs found **zero records private to either run** across
+136,208 variants.
+
+Different scheduler, different container engine, different hardware, identical
+variant calls.
 
 ## Credits
 
