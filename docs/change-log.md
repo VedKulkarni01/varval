@@ -87,3 +87,47 @@ The Nextflow pipeline was run on chr21 on 2026-12-23 and reproduced the manual
 mq30 result exactly: SNP recall 0.989902, precision 0.989202 (TP 44602, FN 455,
 FP 487); indel recall 0.988664, precision 0.990604. Raw QUERY.TOTAL differed by
 7 records, all outside the trusted regions, so scores were unaffected.
+
+## Agent layer (2026-12-26)
+
+Five modules under `agent/`, built in dependency order so the model is
+constrained by every layer below it before it is introduced:
+
+| Module | Role | AI? |
+| --- | --- | --- |
+| `metrics.py` | hap.py CSV to structured values | No |
+| `gate.py` | Applies the frozen acceptance criteria | No |
+| `tools.py` | Six read-only tools, small structured returns | No |
+| `checker.py` | Verifies figures in a draft appear in the data | No |
+| `agent.py` | The loop | Calls a model |
+| `llm.py` | Provider abstraction | — |
+
+Design rule: code decides, the model explains. Anything with a single correct
+answer is computed; the model only produces prose and explanation, and a human
+signs off.
+
+Provider: Groq, model `openai/gpt-oss-120b`, free tier, checked 2026-12-26.
+Free tiers change without notice, so any rerun should confirm the model is still
+available. The provider layer is swappable by the `VARVAL_LLM` environment
+variable, so the same tools can be run against other models.
+
+### What the checker caught
+
+On one run the model took the "21 of 22" fraction that `get_small_strata`
+deliberately returns without percentages, computed a recall from it, and
+printed a precision and F1 with no basis in any tool result. The checker
+rejected the two fabricated figures. The system prompt was tightened to forbid
+deriving figures from fractions, and held across three subsequent runs.
+
+### Checker limitations, measured
+
+Four rounds of fixes were needed, every one found by running the agent rather
+than by inspection: comma separators, space separators, chromosome names
+written in words, and Markdown heading numbers. None was a fabrication; the
+hard problem is distinguishing labels from claims. Roughly two to four findings
+per draft remain, typically all label misclassifications.
+
+The grounded/ambiguous split is weaker than it appears: the overall and
+TS_contained rows are near-identical, so most correct citations match more than
+one data value. The checker verifies that a figure exists in the data, not that
+it is attributed correctly.
