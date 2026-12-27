@@ -3,6 +3,25 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.1.0 - 2026-12-27
+
+### Added
+
+- Google Cloud Batch profile (`-profile gcp`), with inputs and outputs in
+  Cloud Storage.
+- Agent layer under `agent/`: a metrics reader, a deterministic acceptance
+  gate, six read-only tools, a grounding checker with 25 tests, and a
+  provider-agnostic model loop. Code decides pass or fail; the model only
+  explains and drafts prose.
+
+### Verified
+
+The chromosome 20 run was repeated on Google Cloud Batch and compared against
+the HPC result. The hap.py summary matched to six decimal places, and
+`bcftools isec` found zero records private to either run across 136,208
+variants. Three environments now: SLURM with Apptainer, GitHub Actions with
+Docker, and Google Cloud Batch.
+
 ## v1.0.1 - 2026-12-26
 
 ### Fixed
