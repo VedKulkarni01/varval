@@ -180,3 +180,16 @@ CI has failed twice on external service availability rather than on code:
 
 Both are fetches made at startup, before any test runs. A build is only as
 available as the services it reaches out to when it begins.
+
+### Cloud cost
+
+The chromosome 20 run on Google Cloud Batch cost **$0.47** in total: 9.5
+CPU-hours on Spot VMs plus about 18 GB of Cloud Storage held for a day. Covered
+by the free trial credit, which went from $300.00 to $299.53.
+
+At that rate a whole genome would be roughly $10, scaling by sequence length.
+
+The tradeoff against the university cluster: free at point of use there, but
+Batch took 2h 23m against 1h 25m, the difference being per-task VM
+provisioning. Spot VMs are cheap and slow to acquire; standard VMs would start
+sooner and cost more.

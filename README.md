@@ -119,6 +119,10 @@ on the two normalised VCFs found **zero records private to either run** across
 Different scheduler, different container engine, different hardware, identical
 variant calls.
 
+The cloud run cost $0.47 (9.5 CPU-hours on Spot VMs, ~18 GB of storage for a
+day) and took 2h 23m against 1h 25m on the cluster, the difference being
+per-task VM provisioning.
+
 ## Credits
 
 Built with [Nextflow](https://www.nextflow.io/) and modules from
