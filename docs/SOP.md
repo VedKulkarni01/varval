@@ -154,5 +154,5 @@ container versions and the checksum of the acceptance criteria file.
 
 ---
 
-Author: Ved Kulkarni
+Author: Vedant Kulkarni
 Approved by: _________________________  Date: ____________
