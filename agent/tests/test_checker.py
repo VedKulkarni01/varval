@@ -144,3 +144,19 @@ def test_decimal_grouping_separator():
 
 def test_decimal_grouping_does_not_mask_fabrication():
     assert not check("Recall was 0.912 345.", DATA).ok
+
+
+def test_sha256_digest_in_backticks():
+    """The literal string 'SHA-256 = `fc33...`' must not be read as a figure."""
+    line = "The criteria file (SHA-256 = `fc33a9fc0ef332fe7737f272b08d3f9f`)."
+    assert check(line, DATA).ok
+
+
+def test_sha256_with_equals():
+    assert check("SHA-256 = fc33a9fc0ef332fe.", DATA).ok
+
+
+def test_sha256_with_typographic_hyphen():
+    """Models write SHA\u2011256 with a non-breaking hyphen, not ASCII '-'."""
+    line = "The criteria file (SHA\u2011256 = `fc33a9fc0ef332fe`)."
+    assert check(line, DATA).ok

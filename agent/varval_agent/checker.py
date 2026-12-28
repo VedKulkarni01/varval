@@ -38,7 +38,7 @@ _SKIP_CONTEXT = re.compile(
 _LABELS = re.compile(
     r"(chromosome[\s\u2010-\u2015\-]*\d+"
     r"|chr[\s\u2010-\u2015\-]*\d+"
-    r"|sha-?256"
+    r"|sha[\s_\u2010-\u2015-]*256"
     r"|^#{1,6}\s*\d+(?:\.\d+)*\.?"       # Markdown heading numbers
     r"|v\d+(?:\.\d+)+"
     r"|GRCh\d+"
