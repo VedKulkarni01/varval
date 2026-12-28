@@ -73,6 +73,23 @@ space separators, chromosome names written in words, and Markdown heading
 numbers. None was a fabrication. The hard problem is telling labels from claims.
 Two to four findings per draft remain, typically all label misclassifications.
 
+## Two things worth knowing before building something similar
+
+**Models write typographic characters where a programmer writes ASCII.**
+Non-breaking hyphens, thin spaces, en-dashes. Four of the six checker fixes were
+this same class: `70 866` with a thin space split into two figures, `chromosome‑20`
+with a non-breaking hyphen read as a result, `SHA‑256` likewise. Any text-matching
+layer over model output should normalise these from the start rather than
+discovering them one at a time.
+
+**The checker cannot catch a wrong characterisation.** On two separate runs the
+model cited every figure correctly and then described performance as "robust
+across a broad range of genomic contexts", when recall in low-mappability
+regions is 85.79% against 99.92% in easy regions — a 14-point gap this project's
+own validation report calls its headline finding. Nothing was fabricated;
+nothing was false. The conclusion was simply wrong. No grounding check detects
+this, which is the concrete reason the report carries a human sign-off line.
+
 ## What it caught
 
 On one run the model took the "21 of 22" fraction that `get_small_strata`
