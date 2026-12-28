@@ -14,6 +14,26 @@
 
 > Andrews, S. (2010). FastQC: A Quality Control Tool for High Throughput Sequence Data [Online].
 
+- [BWA](https://pubmed.ncbi.nlm.nih.gov/19451168/)
+
+> Li H, Durbin R. Fast and accurate short read alignment with Burrows-Wheeler transform. Bioinformatics. 2009 Jul 15;25(14):1754-60. doi: 10.1093/bioinformatics/btp324. PubMed PMID: 19451168; PubMed Central PMCID: PMC2705234.
+
+- [SAMtools and BCFtools](https://pubmed.ncbi.nlm.nih.gov/33590861/)
+
+> Danecek P, Bonfield JK, Liddle J, Marshall J, Ohan V, Pollard MO, Whitwham A, Keane T, McCarthy SA, Davies RM, Li H. Twelve years of SAMtools and BCFtools. Gigascience. 2021 Feb 16;10(2):giab008. doi: 10.1093/gigascience/giab008. PubMed PMID: 33590861; PubMed Central PMCID: PMC7931819.
+
+- [GATK](https://pubmed.ncbi.nlm.nih.gov/20644199/)
+
+> McKenna A, Hanna M, Banks E, Sivachenko A, Cibulskis K, Kernytsky A, Garimella K, Altshuler D, Gabriel S, Daly M, DePristo MA. The Genome Analysis Toolkit: a MapReduce framework for analyzing next-generation DNA sequencing data. Genome Res. 2010 Sep;20(9):1297-303. doi: 10.1101/gr.107524.110. PubMed PMID: 20644199; PubMed Central PMCID: PMC2928508.
+
+  Used for MarkDuplicates, HaplotypeCaller, SelectVariants, VariantFiltration and MergeVcfs. MarkDuplicates derives from [Picard](https://broadinstitute.github.io/picard/).
+
+- [hap.py](https://github.com/Illumina/hap.py)
+
+> Illumina. hap.py: a set of programs based on htslib to benchmark variant calls against gold standard truth datasets.
+
+  Scoring uses the vcfeval engine from [RTG Tools](https://github.com/RealTimeGenomics/rtg-tools), which compares haplotypes rather than matching positions.
+
 - [MultiQC](https://pubmed.ncbi.nlm.nih.gov/27312411/)
 
 > Ewels P, Magnusson M, Lundin S, Käller M. MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics. 2016 Oct 1;32(19):3047-8. doi: 10.1093/bioinformatics/btw354. Epub 2016 Jun 16. PubMed PMID: 27312411; PubMed Central PMCID: PMC5039924.
@@ -39,3 +59,21 @@
 - [Singularity](https://pubmed.ncbi.nlm.nih.gov/28494014/)
 
   > Kurtzer GM, Sochat V, Bauer MW. Singularity: Scientific containers for mobility of compute. PLoS One. 2017 May 11;12(5):e0177459. doi: 10.1371/journal.pone.0177459. eCollection 2017. PubMed PMID: 28494014; PubMed Central PMCID: PMC5426675.
+
+## Reference data
+
+- [Genome in a Bottle](https://pubmed.ncbi.nlm.nih.gov/30936564/)
+
+> Zook JM, McDaniel J, Olson ND, Wagner J, Parikh H, Heaton H, Irvine SA, Trigg L, Truty R, McLean CY, De La Vega FM, Xiao C, Sherry S, Salit M. An open resource for accurately benchmarking small variant and reference calls. Nat Biotechnol. 2019 May;37(5):561-566. doi: 10.1038/s41587-019-0074-6. PubMed PMID: 30936564; PubMed Central PMCID: PMC6500473.
+
+  HG002 small-variant benchmark v4.2.1 and genome stratifications v3.5.
+
+- [GRCh38 no-alt analysis set](https://www.ncbi.nlm.nih.gov/assembly/GCA_000001405.15/)
+
+  GCA_000001405.15, the analysis set without alternate loci.
+
+## Validation guidance
+
+- [AMP/CAP bioinformatics pipeline validation](https://pubmed.ncbi.nlm.nih.gov/29227818/)
+
+> Roy S, Coldren C, Karunamurthy A, Kip NS, Klee EW, Lincoln SE, Leon A, Pullambhatla M, Temple-Smolkin RL, Voelkerding KV, Wang C, Carter AB. Standards and Guidelines for Validating Next-Generation Sequencing Bioinformatics Pipelines: A Joint Recommendation of the Association for Molecular Pathology and the College of American Pathologists. J Mol Diagn. 2018 Jan;20(1):4-27. doi: 10.1016/j.jmoldx.2017.11.003. PubMed PMID: 29227818.
