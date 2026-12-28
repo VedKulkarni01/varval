@@ -24,3 +24,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# stray copies; the originals live in docs/results/
+/chr20_*.csv
+agent/*.log
