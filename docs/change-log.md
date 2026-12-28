@@ -193,3 +193,47 @@ The tradeoff against the university cluster: free at point of use there, but
 Batch took 2h 23m against 1h 25m, the difference being per-task VM
 provisioning. Spot VMs are cheap and slow to acquire; standard VMs would start
 sooner and cost more.
+
+### Measured: what the agent layer is worth (2026-12-28)
+
+Three arms, same model (Groq, openai/gpt-oss-120b), same task, same chr20 data,
+five repeats each. Every draft scored by the grounding checker in the same run
+that produced it.
+
+| Arm | What it gets | Ungrounded figures (mean) | Figures cited |
+| --- | --- | --- | --- |
+| `agent` | Five tools, a loop, parsed and PASS-filtered data | 0.80 | 120.4 |
+| `no_tools` | The same parsed data, pasted into one prompt | 0.67 | 104.3 |
+| `raw_csv` | The hap.py CSVs unparsed, as a person would paste them | **14.20** | 44.0 |
+
+**The parsing and filtering layer accounts for essentially all the benefit.**
+Given raw CSVs the model invented ~14 figures per draft (one run produced 40)
+while citing far fewer real ones. Several fabrications were traceable: it read
+the ALL rows instead of PASS, reporting 21939 and 10714 as results, which is
+exactly what `pass_rows()` exists to prevent. Others appear nowhere in the data
+and are likely column misalignment in a 70-column file.
+
+**The loop made no measurable difference.** 0.80 against 0.67 is inside the
+run-to-run variation, and the single-call arm is nominally better. This is the
+expected result for a task where every figure needed is known in advance and
+fits in one prompt: there is no question whose answer changes what to ask next,
+so the loop has nothing to do.
+
+What this does *not* test, and where the loop is expected to matter:
+
+- data too large to paste — the `raw_csv` arm failed outright at 8,050 tokens
+  against the free tier's 8,000 limit, while the tool-based arms fit comfortably
+- rules enforced structurally rather than by prompt text — `get_small_strata`
+  withholds percentages; in the no-tools arm that is only an instruction, and
+  the model has already been observed breaking such an instruction once
+- investigative tasks, where what to examine next depends on what was just
+  found — diagnosing a failed run rather than describing a passing one
+- auditability — the call log records exactly what was consulted
+
+Caveats: two `no_tools` runs failed on the free-tier rate limit, so its mean
+rests on three samples. The `raw_csv` arm received only 13 lines of the extended
+CSV for the same reason, which understates how much of the real file a model
+would have to parse.
+
+Harness: `agent/compare_arms.py`. Raw drafts and scores:
+`docs/results/agent_arm_comparison.json`.
