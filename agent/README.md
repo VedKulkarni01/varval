@@ -71,7 +71,13 @@ Four rounds of fixes were needed to get the false-alarm rate down, every one
 found by running the real agent rather than by inspection: comma separators,
 space separators, chromosome names written in words, and Markdown heading
 numbers. None was a fabrication. The hard problem is telling labels from claims.
-Two to four findings per draft remain, typically all label misclassifications.
+Re-scored with the current checker, the saved tools and no-tools drafts now
+average well under one finding per draft.
+
+The checker also matches figures against data values, not against what a sentence claims
+about them. A true bounded claim such as "recall > 0.997", where the data has
+0.997934, is flagged even though it is correct. That is a limit of the method,
+not a fault in the draft.
 
 ## Two things worth knowing before building something similar
 
