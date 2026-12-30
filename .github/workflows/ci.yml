@@ -21,6 +21,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run agent tests
+        run: |
+          python -m pip install ./agent pytest
+          python -m pytest agent/tests -q
+
       - name: Free disk space
         run: |
           df -h /
