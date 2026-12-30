@@ -25,12 +25,6 @@ from dataclasses import dataclass, field
 # Matches 0.9935, 99.35%, 70,866, 1.2e-3. Skips numbers inside words.
 _NUMBER = re.compile(r"(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*(%?)")
 
-# Figures that are structural rather than claims about results.
-_SKIP_CONTEXT = re.compile(
-    r"(chr\d+|v\d+\.\d+|GRCh\d+|\bsection\s+\d+|\btable\s+\d+|\b20\d\d-\d\d-\d\d)",
-    re.IGNORECASE,
-)
-
 # Labels that contain digits but assert nothing about results. These are removed
 # from the line before matching, so a real figure elsewhere on the same line is
 # still checked. Removing only the label is narrower, and therefore safer, than
@@ -42,6 +36,8 @@ _LABELS = re.compile(
     r"|^#{1,6}\s*\d+(?:\.\d+)*\.?"       # Markdown heading numbers
     r"|v\d+(?:\.\d+)+"
     r"|GRCh\d+"
+    r"|\bsection\s+\d+(?:\.\d+)*"
+    r"|\btable\s+\d+(?:\.\d+)*"
     r"|\b[0-9a-f]{8,}\b"
     r"|\b20\d\d-\d\d-\d\d)",
     re.IGNORECASE | re.MULTILINE,
@@ -121,8 +117,6 @@ def check(draft: str, data_values: list[float]) -> CheckResult:
     result = CheckResult()
 
     for line_no, line in enumerate(draft.splitlines(), start=1):
-        if _SKIP_CONTEXT.search(line) and not re.search(r"\d\.\d{3}|\d{2}\.\d{2}\s*%", line):
-            continue
         for raw, pct in _NUMBER.findall(_LABELS.sub(" ", _normalise(line))):
             clean = raw.replace(",", "")
             try:

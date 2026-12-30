@@ -160,3 +160,15 @@ def test_sha256_with_typographic_hyphen():
     """Models write SHA\u2011256 with a non-breaking hyphen, not ASCII '-'."""
     line = "The criteria file (SHA\u2011256 = `fc33a9fc0ef332fe`)."
     assert check(line, DATA).ok
+
+
+def test_low_precision_figure_on_chromosome_line_is_checked():
+    """A one-decimal percentage must not escape by sharing a line with chr20."""
+    r = check("On chr20, SNP recall was 97.1%.", DATA)
+    assert [f.text for f in r.ungrounded] == ["97.1%"]
+
+
+def test_count_on_chromosome_line_is_checked():
+    """An integer count must not escape by sharing a line with chr20."""
+    r = check("On chr20 there were 999 false positives.", DATA)
+    assert [f.text for f in r.ungrounded] == ["999"]

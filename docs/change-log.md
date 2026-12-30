@@ -237,3 +237,25 @@ would have to parse.
 
 Harness: `agent/compare_arms.py`. Raw drafts and scores:
 `docs/results/agent_arm_comparison.json`.
+
+### Correction: agent measurement figures were stale (2026-12-29)
+
+The published means for the `agent` (0.80) and `no_tools` (0.67) arms were stale.
+They included label false alarms from the SHA-256 typographic-hyphen case, fixed
+in the checker after the comparison ran. Re-scoring the saved drafts with the
+current checker gives:
+
+| Arm | Published | Current | Successful runs |
+| --- | --- | --- | --- |
+| `agent` | 0.80 | 0.20 | 5 |
+| `no_tools` | 0.67 | 0.00 | 3 (two hit the Groq rate limit) |
+| `raw_csv` | 14.20 | 14.20 | 5 |
+
+The raw-CSV figure is unchanged, so the conclusion still holds. The one figure
+still flagged in the `agent` arm is a bound ("recall > 0.997", where the data has
+0.997934), so it is also a false alarm. `agent_arm_comparison.json` keeps the
+scores as recorded at run time.
+
+The same day, the checker stopped skipping whole lines that mention a chromosome,
+version, section, table or date, which had let low-precision figures and counts
+pass unchecked. This did not change any score on the saved drafts.

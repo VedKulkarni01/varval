@@ -197,13 +197,14 @@ flowchart TB
 `gate.py` and the model cannot influence it. The model only writes prose, and a
 human signs off.
 
-Its value was measured rather than assumed — three arms, five repeats, same
-model and task:
+Its value was measured rather than assumed — three arms, same model and task,
+five repeats each. Two no-tools runs hit the Groq rate limit, so that arm has
+three successful runs:
 
-| Given | Fabricated figures per draft |
+| Given | Ungrounded figures per draft |
 | --- | --- |
-| Tools + loop | 0.80 |
-| Same parsed data, one prompt, no tools | 0.67 |
+| Tools + loop | 0.20 |
+| Same parsed data, one prompt, no tools | 0.00 |
 | **Raw hap.py CSVs** | **14.20** |
 
 The parsing and filtering layer accounts for essentially all the benefit. The
@@ -246,7 +247,7 @@ varval-agent --prefix chr20          # exits non-zero if a figure isn't in the d
 ```bash
 nf-test test subworkflows/local/   # five subworkflows, one test each
 nf-test test tests/default.nf.test # whole pipeline on the fixture
-pytest agent/tests/ -q             # 28 tests on the grounding checker
+pytest agent/tests/ -q             # 30 tests on the grounding checker
 ```
 
 CI runs the first two under Docker on every push. The pipeline test asserts that

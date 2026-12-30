@@ -100,12 +100,13 @@ figures from fractions, and that held across three subsequent runs.
 
 ## Measured value
 
-Three arms, five repeats, same model and task (`compare_arms.py`):
+Three arms, same model and task (`compare_arms.py`), five repeats each. Two
+no-tools runs hit the Groq rate limit, so that arm has 3 successful runs, not 5.
 
 | Arm | Ungrounded figures (mean) |
 | --- | --- |
-| Tools + loop | 0.80 |
-| Same parsed data in one prompt, no tools | 0.67 |
+| Tools + loop | 0.20 |
+| Same parsed data in one prompt, no tools | 0.00 |
 | Raw hap.py CSVs in the prompt | 14.20 |
 
 The parsing and filtering layer accounts for essentially all the benefit. The
@@ -119,5 +120,5 @@ what that does and does not establish.
 python -m pytest tests/ -q
 ```
 
-25 tests, all on the checker, because it is the only thing standing between a
+30 tests, all on the checker, because it is the only thing standing between a
 fabricated figure and a signed report.
