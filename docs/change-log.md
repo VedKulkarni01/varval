@@ -97,7 +97,7 @@ constrained by every layer below it before it is introduced:
 | --- | --- | --- |
 | `metrics.py` | hap.py CSV to structured values | No |
 | `gate.py` | Applies the frozen acceptance criteria | No |
-| `tools.py` | Six read-only tools, small structured returns | No |
+| `tools.py` | Five read-only tools, small structured returns | No |
 | `checker.py` | Verifies figures in a draft appear in the data | No |
 | `agent.py` | The loop | Calls a model |
 | `llm.py` | Provider abstraction | — |
@@ -259,3 +259,15 @@ scores as recorded at run time.
 The same day, the checker stopped skipping whole lines that mention a chromosome,
 version, section, table or date, which had let low-precision figures and counts
 pass unchecked. This did not change any score on the saved drafts.
+
+## Outstanding
+
+Two requirements in `assets/acceptance_criteria.yaml` are not currently met.
+They are recorded here as known gaps, not left as oversights.
+
+- **Confidence intervals.** The criteria require 95% Wilson confidence intervals
+  on recall and precision. The validation report does not include them.
+- **Run QC.** The `run_qc` block (`mean_coverage_min`, `mapped_reads_min`,
+  `duplicate_rate_max`) is never checked by `gate.py`, because `_FLOOR_MAP`
+  covers only the four accuracy floors. A PASS verdict therefore says nothing
+  about these three limits.

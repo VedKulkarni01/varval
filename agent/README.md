@@ -16,7 +16,7 @@ before it is introduced.
 | --- | --- | --- |
 | `metrics.py` | hap.py CSVs to structured values | No |
 | `gate.py` | Applies the acceptance criteria; returns a verdict and the criteria file's checksum | No |
-| `tools.py` | Six read-only tools returning small parsed structures | No |
+| `tools.py` | Five read-only tools returning small parsed structures | No |
 | `checker.py` | Verifies every figure in a draft appears in the run's data | No |
 | `agent.py` | The loop: ask, run requested tools, repeat | Calls a model |
 | `llm.py` | Provider abstraction (Groq, Cerebras, Anthropic) | — |

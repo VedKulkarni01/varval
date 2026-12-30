@@ -180,7 +180,7 @@ drafts the results section of the validation report.
 flowchart TB
     CSV[hap.py CSVs] --> M["metrics.py<br/><i>parse</i>"]
     M --> G["gate.py<br/><i>PASS or FAIL</i>"]
-    M --> T["tools.py<br/><i>6 read-only tools</i>"]
+    M --> T["tools.py<br/><i>5 read-only tools</i>"]
     G --> T
     T <--> L(["agent.py + model<br/><i>explains, drafts prose</i>"])
     L --> D[Draft]

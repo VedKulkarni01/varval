@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Version | 1.0 |
-| Applies to | varval v1.0.0 |
+| Applies to | varval v1.1.0 |
 | Purpose | Produce and score germline short-variant calls from Illumina paired-end reads |
 | Status | **Research use. Not a clinically validated procedure.** |
 

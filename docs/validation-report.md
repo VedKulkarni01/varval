@@ -155,8 +155,8 @@ tightly: seven within a 5 kb window near the chromosome 20 centromere, and
 further pairs elsewhere. Random sequencing error does not cluster; the pattern is
 consistent with reads from paralogous regions mapping to these positions.
 
-Of the 676 total false positives, 249 were correctly rejected by the filters,
-leaving 427 in the PASS set.
+Before filtering there were 777 false positives (699 SNP, 78 indel). Filtering
+removed a net 252, leaving 525 in the PASS set (458 SNP, 67 indel).
 
 **Missed variants.** Four distinct causes, from the pileup at each position:
 
@@ -216,8 +216,9 @@ replaced.
 ## 9. Reproducibility
 
 Every input is recorded in `data/MANIFEST.tsv` with a checksum. Every tool runs
-in a pinned container. Continuous integration runs the full test suite under
-Docker on every commit; the validation itself was performed under Apptainer on an
+in a pinned container. Continuous integration runs the full test suite, with
+the pipeline tests under Docker, on every push to `dev` and `master` and on every
+pull request; the validation itself was performed under Apptainer on an
 HPC cluster. Output file lists, tool versions and the checksum of the scoring
 summary matched exactly between the two environments, establishing that the
 pipeline produces identical results across container engines and machines.
